@@ -13,6 +13,8 @@ class RootViewController: UITabBarController {
         super.viewDidLoad()
         // Do any additional setup after loading the view.
         self.navigationItem.hidesBackButton = true
+        //para seleccionar a quien deseas que aparezca como primera pestaña
+        //self.selectedIndex = 1
     }
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
