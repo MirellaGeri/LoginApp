@@ -87,4 +87,60 @@ public extension UIView {
         layer.shadowOffset = offset
         return self
     }
+    /// Applies a gradient background to the view that automatically resizes with Auto Layout.
+        ///
+        /// - Parameters:
+        ///   - colors: Array of UIColors for the gradient.
+        ///   - startPoint: Start point of the gradient (default top-left).
+        ///   - endPoint: End point of the gradient (default bottom-right).
+        /// - Returns: The view itself, enabling chaining.
+        @discardableResult
+        func setGradient(
+            colors: [UIColor],
+            startPoint: CGPoint = CGPoint(x: 0, y: 0),
+            endPoint: CGPoint = CGPoint(x: 1, y: 1)
+        ) -> Self {
+            // Elimina degradados previos si se llama más de una vez
+            subviews.filter { $0 is GradientBackgroundView }.forEach { $0.removeFromSuperview() }
+            
+            let gradientView = GradientBackgroundView(colors: colors, startPoint: startPoint, endPoint: endPoint)
+            gradientView.translatesAutoresizingMaskIntoConstraints = false
+            gradientView.layer.cornerRadius = layer.cornerRadius
+            gradientView.layer.masksToBounds = true
+            gradientView.isUserInteractionEnabled = false
+            
+            // Lo mandamos al fondo detrás de tus labels y barras de progreso
+            insertSubview(gradientView, at: 0)
+            
+            NSLayoutConstraint.activate([
+                gradientView.topAnchor.constraint(equalTo: topAnchor),
+                gradientView.bottomAnchor.constraint(equalTo: bottomAnchor),
+                gradientView.leadingAnchor.constraint(equalTo: leadingAnchor),
+                gradientView.trailingAnchor.constraint(equalTo: trailingAnchor)
+            ])
+            
+            backgroundColor = colors.first ?? .white
+            return self
+        }
 }
+private final class GradientBackgroundView: UIView {
+    private let gradientLayer = CAGradientLayer()
+    
+    init(colors: [UIColor], startPoint: CGPoint, endPoint: CGPoint) {
+        super.init(frame: .zero)
+        gradientLayer.colors = colors.map { $0.cgColor }
+        gradientLayer.startPoint = startPoint
+        gradientLayer.endPoint = endPoint
+        layer.addSublayer(gradientLayer)
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        gradientLayer.frame = bounds
+    }
+}
+

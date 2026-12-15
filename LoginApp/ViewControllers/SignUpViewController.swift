@@ -29,16 +29,12 @@ class SignUpViewController: UIViewController {
             }
             //Mostrar resultado correcto al usuario
             print("User created succcesfully")
+            let alert = UIAlertController(title: "Account created!", message: "User created succcesfully.", preferredStyle: .alert)
+            let okAction = UIAlertAction(title: "OK", style: .default){ _ in
+                self.navigationController?.popViewController(animated: true)
+            }
+            alert.addAction(okAction)
+            self.present(alert,animated: true)
         }
     }
-    /*
-    // MARK: - Navigation
-
-    // In a storyboard-based application, you will often want to do a little preparation before navigation
-    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
-        // Get the new view controller using segue.destination.
-        // Pass the selected object to the new view controller.
-    }
-    */
-
 }

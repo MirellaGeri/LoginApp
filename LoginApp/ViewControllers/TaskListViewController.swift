@@ -11,6 +11,7 @@ import FirebaseAuth
 
 class TaskListViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
     var toDoList:[ToDo] = []
+    var doneList:[ToDo] = []
     //hacer que los cambios se vean en tiempo real
     var listener: ListenerRegistration? = nil
    
@@ -32,18 +33,28 @@ class TaskListViewController: UIViewController, UITableViewDataSource, UITableVi
         listener = nil
     }
     
+    func numberOfSections(in tableView: UITableView) -> Int {
+        return 2
+    }
+    func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+        if section == 0{
+            return toDoList.isEmpty ? nil : "To Do"
+        }else{
+            return doneList.isEmpty ? nil : "Done"
+        }
+    }
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return toDoList.count
+        return section == 0 ? toDoList.count : doneList.count
     }
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "Task Cell",for: indexPath) as! TaskViewCell
-        let item = toDoList[indexPath.row]
+        let item = indexPath.section == 0 ? toDoList[indexPath.row] : doneList[indexPath.row]
         cell.configure(with: item)
         return cell
     }
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         //cuando seleccionas una celda solo se puede hacer con delegate
-        let item = toDoList[indexPath.row]
+        let item = indexPath.section == 0 ? toDoList[indexPath.row] : doneList[indexPath.row]
         checkTask(task: item)
         tableView.deselectRow(at: indexPath, animated: true)
     }
@@ -112,15 +123,21 @@ class TaskListViewController: UIViewController, UITableViewDataSource, UITableVi
                 return
             }
             var items:[ToDo] = []
+            var done:[ToDo] = []
             do {
                 for document in documents {
                     let item = try document.data(as: ToDo.self)
-                    items.append(item)
+                    if item.done{
+                        done.append(item)
+                    }else{
+                        items.append(item)
+                    }
                     print("\(document.documentID) => \(document.data())")
                 }
             } catch {
                 print("Error getting documents: \(error)")
             }
+            self.doneList = done
             self.toDoList = items
             self.tableView.reloadData()
         }

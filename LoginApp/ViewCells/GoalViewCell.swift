@@ -22,7 +22,11 @@ class GoalViewCell: UITableViewCell {
 
         // Configure the view for the selected state
     }
-    func render(){
-        //cell.savedAmountLabel.text = String(format: "%.2f € / %.2f €", goal.savedAmount, goal.targetAmount)
+    func configure(with item: SavingsGoal){
+        goalTitleLabel.text = item.title
+        savedAmountLabel.text = String(format: "%.2f € / %.2f €", item.savings, item.objective)
+        progressView.setProgress(item.progress, animated: false)
+        let isCompleted = item.savings >= item.objective && item.objective > 0
+        progressView.progressTintColor = isCompleted ? .systemGreen : UIColor(named: "GoldAccent")
     }
 }
